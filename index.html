@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KING👑 Thai V.1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght=200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --neon-red: #ff003c; 
+            --neon-gold: #ffd700; 
+            --neon-white: #ffffff; 
+            --neon-green: #00ff6a; 
+            --panel-bg: rgba(10, 10, 10, 0.9); 
+        }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+
+        /* --- หน้าจอโหลดช่วงเริ่มต้น --- */
+        #welcome-loader {
+            position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; background: #050505;
+            opacity: 1; transition: opacity 0.4s ease;
+        }
+        .welcome-logo { font-size: 85px; filter: drop-shadow(0 0 25px var(--neon-gold)); animation: pulse 1.3s infinite; }
+        .welcome-text { margin-top: 25px; font-size: 18px; color: var(--neon-gold); letter-spacing: 3px; font-weight: bold; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+        .welcome-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 5px; font-weight: 200; text-align: center; margin-bottom: 20px; }
+        .welcome-progress-box { width: 70%; max-width: 250px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .welcome-progress-fill { 
+            width: 0%; height: 100%; 
+            background: linear-gradient(90deg, #ff003c, #ffffff, #0022ff, #ffffff, #ff003c); 
+            border-radius: 10px; animation: barMove 2s linear forwards;
+        }
+
+        @keyframes barMove { 0% { width: 0%; } 100% { width: 100%; } }
+
+        /* --- ไอคอนมงกุฎลอย (VIP Floating Button - เปิดระบบลากย้ายได้แล้ว) --- */
+        #floating-icon {
+            position: fixed; top: 15px; right: 15px; width: 68px; height: 68px;
+            background: rgba(15,15,15,0.95); border: 2.5px solid var(--neon-green); border-radius: 18px;
+            display: none; justify-content: center; align-items: center; font-size: 36px;
+            cursor: grab; z-index: 9990; box-shadow: 0 0 25px rgba(0, 255, 106, 0.7);
+            touch-action: none; /* บังคับให้มือถือยอมรับระบบลากอิสระ */
+        }
+        #floating-icon:active { cursor: grabbing; transform: scale(0.95); background: rgba(0, 255, 106, 0.2); }
+
+        /* --- ระบบแสดงผล FPS ลอยมุมขวาบน --- */
+        #fps-counter {
+            position: fixed; top: 15px; right: 95px; background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.1); color: var(--neon-green);
+            padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold;
+            z-index: 9995; display: none; box-shadow: 0 0 10px rgba(0,255,106,0.2);
+        }
+
+        /* --- หน้าจอโหลดภายในตัวเมนู (Inject) --- */
+        #loader {
+            position: absolute; inset: 0; z-index: 8000; display: none; flex-direction: column; 
+            justify-content: center; align-items: center; background: rgba(0,0,0,0.95); border-radius: 15px;
+        }
+        .thai-logo { font-size: 70px; filter: drop-shadow(0 0 20px var(--neon-red)); animation: pulse 1.5s infinite; }
+        .loading-text { margin-top: 20px; font-size: 14px; color: var(--neon-white); letter-spacing: 2px; font-weight: bold; }
+        .progress-box { width: 80%; max-width: 220px; height: 4px; background: rgba(255,255,255,0.1); margin-top: 15px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ed1c24, #ffffff, #241d73); }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.8; } }
+
+        /* --- โครงสร้างพาเนลเมนูหลัก --- */
+        .main-container { 
+            position: relative; width: 95%; max-width: 450px; 
+            height: 85vh; max-height: 400px; display: none; flex-direction: column; 
+            z-index: 9000;
+        }
+        .glass-panel {
+            background: url('./4446.png') no-repeat center center; background-size: cover;
+            flex: 1; border-radius: 15px; position: relative; display: flex;
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        .glass-panel::after { content: ""; position: absolute; inset: 0; background: var(--panel-bg); backdrop-filter: blur(8px); z-index: 0; }
+
+        .glass-panel.rgb-glow {
+            border: 1px solid transparent;
+            box-shadow: 0 0 20px rgba(0, 255, 106, 0.2), inset 0 0 15px rgba(255, 0, 60, 0.2);
+            animation: rgbBorder 4s linear infinite;
+        }
+        @keyframes rgbBorder {
+            0% { border-color: var(--neon-red); }
+            33% { border-color: var(--neon-gold); }
+            66% { border-color: var(--neon-green); }
+            100% { border-color: var(--neon-red); }
+        }
+
+        .top-bar { height: 45px; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; z-index: 2; }
+        .brand-name { color: var(--neon-gold); font-weight: 800; font-size: 16px; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+
+        .body-content { display: flex; width: 100%; height: 100%; z-index: 1; position: relative; overflow: hidden; }
+        
+        .nav-side { 
+            width: 80px; flex-shrink: 0; display: flex; flex-direction: column; 
+            padding: 15px 5px; gap: 10px; background: rgba(0,0,0,0.6); z-index: 2; border-right: 1px solid rgba(255,255,255,0.05); 
+        }
+        .nav-item { 
+            font-size: 11px; color: rgba(255,255,255,0.5); cursor: pointer; transition: 0.3s; 
+            text-align: center; padding: 10px 0; border-radius: 10px; font-weight: bold;
+        }
+        .nav-item.active { background: var(--neon-red); color: #fff; box-shadow: 0 0 15px var(--neon-red); }
+
+        .main-view { 
+            flex: 1; padding: 10px; padding-bottom: 70px; 
+            overflow-y: auto !important; 
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch; 
+        }
+        .main-view::-webkit-scrollbar { display: none; }
+
+        .card { 
+            background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px;
+            margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .card.active-card { background: rgba(0, 255, 106, 0.1); border-color: var(--neon-green); }
+        .card-info span { display: block; font-size: 12px; font-weight: 500; color: #fff; white-space: nowrap; }
+        .card-info small { font-size: 9px; color: var(--neon-gold); font-weight: bold; }
+
+        .thai-switch {
+            width: 36px; height: 18px; background: #333; border-radius: 20px;
+            position: relative; cursor: pointer; transition: 0.3s; flex-shrink: 0; z-index: 5;
+        }
+        .thai-switch::before {
+            content: ""; position: absolute; width: 14px; height: 14px; background: #eee;
+            top: 2px; left: 2px; border-radius: 50%; transition: 0.3s;
+        }
+        .checked-sw { background: var(--neon-green); }
+        .checked-sw::before { left: 20px; background: #fff; box-shadow: 0 0 10px var(--neon-green); }
+
+        .slider-wrap { margin-bottom: 15px; padding: 5px 10px; display: none; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        .custom-range { -webkit-appearance: none; width: 100%; height: 3px; background: #444; outline: none; border-radius: 5px; }
+        .custom-range::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; background: var(--neon-gold); cursor: pointer; border-radius: 50%; }
+
+        .action-footer {
+            position: absolute; bottom: 0; left: 80px; right: 0; height: 60px;
+            background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 5px; gap: 5px; z-index: 10;
+        }
+        .btn-small {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #aaa;
+            padding: 8px 0; border-radius: 8px; cursor: pointer; font-size: 10px; font-weight: bold; flex: 1; text-align: center;
+        }
+        .btn-start {
+            background: linear-gradient(45deg, #ff003c, #8a0020); border: 1px solid #ff4d79; color: white;
+            padding: 10px 0; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold;
+            flex: 1.8; text-align: center; box-shadow: 0 0 15px rgba(255, 0, 60, 0.4); white-space: nowrap;
+        }
+        .btn-start.active-mode { background: linear-gradient(45deg, #00ff6a, #008035); border-color: #33ff8f; box-shadow: 0 0 15px rgba(0, 255, 106, 0.4); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-loader">
+        <div class="welcome-logo">👑</div>
+        <div class="welcome-text">LOADING...</div>
+        <div class="welcome-sub">กำลังตรวจสอบและโหลดฐานข้อมูลความปลอดภัย...</div>
+        <div class="welcome-progress-box">
+            <div class="welcome-progress-fill" id="welcome-bar"></div>
+        </div>
+    </div>
+
+    <div id="fps-counter">FPS: --</div>
+
+    <div id="floating-icon">👑</div>
+
+    <div class="main-container" id="panel">
+        <div class="top-bar">
+            <div class="brand-name">KING👑 Thai V.1</div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span id="status-dot" style="font-size: 10px; color: #ff003c; font-weight: bold;">🔴 IDLE</span>
+                <span style="font-size: 12px; color: #ff4d79; cursor: pointer; font-weight: bold;" onclick="togglePanel(false)">[X]</span>
+            </div>
+        </div>
+
+        <div class="glass-panel" id="main-glass">
+            <div class="body-content">
+                <div class="nav-side">
+                    <div class="nav-item active" onclick="tab(0, this)">การยิง</div>
+                    <div class="nav-item" onclick="tab(1, this)">กันแบน</div>
+                    <div class="nav-item" onclick="tab(2, this)">ตั้งค่า UI</div>
+                    <div class="nav-item" onclick="tab(3, this)">ข้อมูล</div>
+                </div>
+
+                <div class="main-view">
+                    <div id="v0">
+                        <div class="card" id="c1">
+                            <div class="card-info"><small>SYSTEM</small><span>ระบบบายพาส (Bypass)</span></div>
+                            <div class="thai-switch" data-name="ระบบบายพาส" id="sw1" onclick="toggleBtn(this, 'c1')"></div>
+                        </div>
+                        <div class="card" id="c2">
+                            <div class="card-info"><small>COMBAT</small><span>ดึงเป้าเข้าหัว 75%</span></div>
+                            <div class="thai-switch" data-name="ดึงเป้าเข้าหัว" id="sw2" onclick="toggleBtn(this, 'c2', 's1')"></div>
+                        </div>
+                        <div class="slider-wrap" id="s1">
+                            <span style="font-size: 10px; color: var(--neon-gold); display:block; margin-bottom:5px;">ความแรง: <span id="v-val">50%</span></span>
+                            <input type="range" class="custom-range" id="rng1" min="0" max="100" value="50" oninput="document.getElementById('v-val').innerText = this.value + '%'">
+                        </div>
+                        <div class="card" id="c3">
+                            <div class="card-info"><small>COMBAT</small><span>ล็อกเป้านิ่ง 5%</span></div>
+                            <div class="thai-switch" data-name="ล็อกเป้านิ่ง" id="sw3" onclick="toggleBtn(this, 'c3')"></div>
+                        </div>
+                    </div>
+
+                    <div id="v1" class="hidden">
+                        <div class="card" id="c4">
+                            <div class="card-info"><small>SECURITY</small><span>ป้องกันการตรวจสอบ</span></div>
+                            <div class="thai-switch" data-name="ป้องกันการตรวจสอบ" id="sw4" onclick="toggleBtn(this, 'c4')"></div>
+                        </div>
+                        <div class="card" id="c5">
+                            <div class="card-info"><small>SECURITY</small><span>ล้างประวัติ (Clean Log)</span></div>
+                            <div class="thai-switch" data-name="ล้างประวัติ" id="sw5" onclick="toggleBtn(this, 'c5')"></div>
+                        </div>
+                    </div>
+
+                    <div id="v2" class="hidden">
+                        <div class="card" id="c6">
+                            <div class="card-info"><small>VISUAL</small><span>ขอบไฟ RGB</span></div>
+                            <div class="thai-switch" data-name="ขอบไฟเรืองแสง" id="sw6" onclick="toggleBtn(this, 'c6', null, true)"></div>
+                        </div>
+                        <div class="card" id="c7">
+                            <div class="card-info"><small>VISUAL</small><span>แสดงผลค่า FPS</span></div>
+                            <div class="thai-switch" data-name="แสดงผล เอฟพีเอส" id="sw7" onclick="toggleBtn(this, 'c7', null, false, true)"></div>
+                        </div>
+                    </div>
+
+                    <div id="v3" class="hidden">
+                        <div style="font-size:12px; color:rgba(255,255,255,0.8); line-height:2.2; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px;">
+                            🚀 เวอร์ชัน: <span style="color:var(--neon-gold)">KING👑 Thai V.1</span><br>
+                            👑 ผู้พัฒนา: <span style="color:var(--neon-red)">king_rooster002</span><br>
+                            🤖 เสียง AI & SFX: <span style="color:var(--neon-green)">พร้อมใช้งานครบชุด</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <div class="btn-small" onclick="useSavedSettings()" id="btn-load">โหลด</div>
+                    <div class="btn-small" onclick="resetSettings()">รีเซ็ต</div>
+                    <div class="btn-start" id="btn-inject" onclick="injectPanel()">🚀 เริ่มพาเนล</div>
+                    <div class="btn-small" onclick="saveSettings()" id="btn-save">เซฟ</div>
+                </div>
+            </div>
+
+            <div id="loader">
+                <div class="thai-logo">👑</div>
+                <div class="loading-text" id="load-text">กำลังรันระบบเข้าเกม...</div>
+                <div class="progress-box"><div class="progress-fill" id="p-bar"></div></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        let isPanelRunning = false;
+        let isCooldown = false;
+        let audioCtx = null;
+        let fpsActive = false; 
+
+        // โครงสร้างระบบคำนวณและแสดงค่า FPS 
+        let fpsEl = document.getElementById('fps-counter');
+        let lastCalledTime;
+        let fpsTimer = 0;
+
+        function updateFPS() {
+            if (!fpsActive) return; 
+            if (!lastCalledTime) {
+                lastCalledTime = performance.now();
+                requestAnimationFrame(updateFPS);
+                return;
+            }
+            let delta = (performance.now() - lastCalledTime) / 1000;
+            lastCalledTime = performance.now();
+            let fps = Math.round(1 / delta);
+            
+            fpsTimer++;
+            if (fpsTimer % 10 === 0) {
+                fpsEl.innerText = "FPS: " + (fps > 60 && fps < 65 ? 60 : fps);
+                if (fps < 30) fpsEl.style.color = '#ff003c';
+                else if (fps < 50) fpsEl.style.color = '#ffd700';
+                else fpsEl.style.color = '#00ff6a';
+            }
+            requestAnimationFrame(updateFPS);
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSFX(type) {
+            try {
+                initAudio();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.55, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.12);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+                } else if (type === 'beep') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(750, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(900, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.50, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'inject') {
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.5);
+                    gain.gain.setValueAtTime(0.40, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+                }
+            } catch(e) {}
+        }
+
+        // ระบบปลดล็อกหน้าต้อนรับสลับเข้ามงกุฎลอย + เริ่มเปิดใช้งานระบบลาก (Draggable)
+        const welcomeBar = document.getElementById('welcome-bar');
+        if (welcomeBar) {
+            welcomeBar.onanimationend = () => {
+                let loaderElement = document.getElementById('welcome-loader');
+                let floatingIcon = document.getElementById('floating-icon');
+                if (loaderElement) {
+                    loaderElement.style.opacity = '0';
+                    setTimeout(() => {
+                        loaderElement.style.display = 'none';
+                        loaderElement.remove();
+                        if (floatingIcon) {
+                            floatingIcon.style.display = 'flex';
+                            makeElementDraggable(floatingIcon); // เปิดระบบลาก
+                        }
+                    }, 400);
+                }
+            };
+        }
+
+        function togglePanel(show) {
+            initAudio();
+            let panel = document.getElementById('panel');
+            let icon = document.getElementById('floating-icon');
+            if (show) {
+                playSFX('beep');
+                icon.style.display = 'none';
+                panel.style.display = 'flex';
+                speakThai("เปิดพาเนล ระบบฐานข้อมูลพร้อมใช้งานแล้วค่ะ");
+            } else {
+                playSFX('click');
+                panel.style.display = 'none';
+                icon.style.display = 'flex';
+            }
+        }
+
+        function speakThai(text) {
+            try {
+                if (synth.speaking) synth.cancel(); 
+                const utterThis = new SpeechSynthesisUtterance(text);
+                utterThis.lang = 'th-TH'; utterThis.rate = 1.1;
+                synth.speak(utterThis);
+            } catch (e) {}
+        }
+
+        function toggleBtn(el, cardId, sliderId, isRGB = false, isFPS = false) {
+            if (isCooldown) return; 
+            playSF
